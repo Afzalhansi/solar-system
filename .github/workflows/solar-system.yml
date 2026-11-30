@@ -16,8 +16,8 @@ jobs:
       mongo:
         image: mongo:7
         env:
-          MONGO_INITDB_ROOT_USERNAME: ciuser
-          MONGO_INITDB_ROOT_PASSWORD: cipassword
+          MONGO_INITDB_ROOT_USERNAME: ${{ vars.MONGO_USERNAME }}
+          MONGO_INITDB_ROOT_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
         ports:
           - 27017:27017
         options: >-
@@ -28,8 +28,8 @@ jobs:
 
     env:
       MONGO_URI: mongodb://localhost:27017/solar-system?authSource=admin
-      MONGO_INITDB_ROOT_USERNAME: ${{ vars.MONGO_USERNAME }}
-      MONGO_INITDB_ROOT_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
+      MONGO_USERNAME: ${{ vars.MONGO_USERNAME }}
+      MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
         
     steps:
       - name: Checkout Repository
