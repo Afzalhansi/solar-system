@@ -28,9 +28,9 @@ jobs:
 
     env:
       MONGO_URI: mongodb://localhost:27017/solar-system?authSource=admin
-      MONGO_USERNAME: ciuser
-      MONGO_PASSWORD: cipassword
-
+      MONGO_INITDB_ROOT_USERNAME: ${{ vars.MONGO_USERNAME }}
+      MONGO_INITDB_ROOT_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
+        
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -42,7 +42,7 @@ jobs:
 
       - name: Add sample planet data
         run: |
-          docker exec ${{ job.services.mongo.id }} mongosh "mongodb://ciuser:cipassword@localhost:27017/solar-system?authSource=admin" --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
+          docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
       - name: Install Dependencies
         run: npm install
