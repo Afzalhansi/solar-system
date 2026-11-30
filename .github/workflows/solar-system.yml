@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 18
 
-      - name: Install Dependencies
+      - name: Install Dependencies for Node package manager
         run: npm install
 
       - name: Unit Testing
