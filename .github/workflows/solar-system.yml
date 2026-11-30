@@ -11,6 +11,10 @@ jobs:
   unit-testing:
     name: Unit Testing
     runs-on: ubuntu-latest
+    env:
+      MONGO_URI: ${{ secrets.MONGO_URI }}
+      MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
+      MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -20,7 +24,7 @@ jobs:
         with:
           node-version: 18
 
-      - name: Install Dependencies for Node package manager
+      - name: Install Dependencies
         run: npm install
 
       - name: Unit Testing
