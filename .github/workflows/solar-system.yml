@@ -11,10 +11,26 @@ jobs:
   unit-testing:
     name: Unit Testing
     runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:7
+        env:
+          MONGO_INITDB_ROOT_USERNAME: ciuser
+          MONGO_INITDB_ROOT_PASSWORD: cipassword
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
-      MONGO_URI: ${{ secrets.MONGO_URI }}
-      MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
-      MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
+      MONGO_URI: mongodb://localhost:27017/solar-system?authSource=admin
+      MONGO_USERNAME: ciuser
+      MONGO_PASSWORD: cipassword
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -23,6 +39,10 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 18
+
+      - name: Add sample planet data
+        run: |
+          docker exec ${{ job.services.mongo.id }} mongosh "mongodb://ciuser:cipassword@localhost:27017/solar-system?authSource=admin" --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
       - name: Install Dependencies
         run: npm install
