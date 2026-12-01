@@ -48,6 +48,9 @@ jobs:
         run: |
           docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
+      - name: Check Mongo username is set
+        run: '[ -n "$MONGO_USERNAME" ] && echo "username is set" || (echo "username is EMPTY" && exit 1)'
+
       - name: Install Dependencies
         run: npm install
 
