@@ -7,14 +7,13 @@ on:
       - main
       - 'feature/*'
 
-# Run workflow on pull request to main branch
 jobs:
   unit-testing:
     name: Unit Testing
     strategy:
       fail-fast: false
       matrix:
-        nodejs_version: [18, 19, 20]
+        nodejs_version: [18, 20, 22]
     runs-on: ubuntu-latest
 
     services:
@@ -32,7 +31,7 @@ jobs:
           --health-retries 10
 
     env:
-      MONGO_URI: mongodb://localhost:27017/solar-system?authSource=admin
+      MONGO_URI: mongodb://${{ vars.MONGO_USERNAME }}:${{ secrets.MONGO_PASSWORD }}@localhost:27017/solar-system?authSource=admin
       MONGO_USERNAME: ${{ vars.MONGO_USERNAME }}
       MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
 
@@ -61,8 +60,9 @@ jobs:
         with:
           name: Mocha-Test-Result-Node-${{ matrix.nodejs_version }}
           path: test-results.xml
+          if-no-files-found: warn
 
-   code-coverage:
+  code-coverage:
     name: Code Coverage
     runs-on: ubuntu-latest
 
@@ -88,8 +88,9 @@ jobs:
           name: Code-Coverage-Report
           path: coverage
           retention-days: 5
+          if-no-files-found: warn
 
       - name: Upload Code Coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}       
+          token: ${{ secrets.CODECOV_TOKEN }}
