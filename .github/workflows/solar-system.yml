@@ -48,6 +48,13 @@ jobs:
         run: |
           docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
+
+      - name: Cache NodeJS Dependencies
+        uses: actions/cache@v3
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+
       - name: Install Dependencies
         run: npm install
 
@@ -100,6 +107,12 @@ jobs:
         run: |
           docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
+      - name: Cache NodeJS Dependencies
+        uses: actions/cache@v3
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          
       - name: Install Dependencies
         run: npm install
 
