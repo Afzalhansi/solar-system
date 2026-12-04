@@ -201,3 +201,10 @@ jobs:
           echo "Test failed. Container logs:"
           docker logs solar-system-app
           exit 1
+
+      - name: Docker Push For Testing
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ vars.DOCKER_USERNAME }}/solar-system:${{ github.sha }}
