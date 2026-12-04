@@ -48,12 +48,11 @@ jobs:
         run: |
           docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
-
       - name: Cache NodeJS Dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-node-${{ matrix.nodejs_version }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Dependencies
         run: npm install
@@ -63,7 +62,6 @@ jobs:
         run: npm test
 
       - name: Archive Test Result
-        # if: failure() && (steps.nodejs-unit-testing-step.outcome == 'failure' || steps.nodejs-unit-testing-step.outcome == 'success')
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -108,14 +106,13 @@ jobs:
           docker exec ${{ job.services.mongo.id }} mongosh solar-system -u "$MONGO_USERNAME" -p "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]; db.planets.insertMany(names.map((name, i) => ({ id: i + 1, name })))'
 
       - name: Cache NodeJS Dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-node-20-${{ hashFiles('package-lock.json') }}
 
       - name: Install Dependencies
         run: npm install
-        
 
       - name: Run Code Coverage
         continue-on-error: true
@@ -134,3 +131,18 @@ jobs:
         uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  docker:
+    name: Containerization
+    needs: [unit-testing, code-coverage]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Docker Login
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
