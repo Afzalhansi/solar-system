@@ -111,7 +111,7 @@ jobs:
         with:
           name: Code-Coverage-Report
           path: coverage
-          retention-days: 5
+          retention-days: 4
           if-no-files-found: warn
 
       - name: Upload Code Coverage to Codecov
