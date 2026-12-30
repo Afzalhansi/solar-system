@@ -6,7 +6,7 @@ on:
     branches:
       - main
       - 'feature/*'
-
+      
 jobs:
   unit-testing:
     name: Unit Testing
@@ -132,6 +132,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  # Containerization
   docker:
     name: Containerization
     needs: [unit-testing, code-coverage]
@@ -191,6 +192,7 @@ jobs:
           load: true
           tags: ${{ vars.DOCKER_USERNAME }}/solar-system:${{ github.sha }}
 
+      # Docker Image Test is required to test the docker image built in the previous step. The test will run the docker image and check if the application is responding correctly.
       - name: Docker Image Test
         run: |
           docker run -d --name solar-system-app \
@@ -213,6 +215,7 @@ jobs:
           docker logs solar-system-app
           exit 1
 
+      # Docker Registry Push For Testing is required to push the docker image built in the previous step to Docker Hub and GitHub Container Registry (GHCR) for testing purposes. The image will be tagged with the commit SHA.
       - name: Container Registry Push For Testing
         uses: docker/build-push-action@v5
         with:
