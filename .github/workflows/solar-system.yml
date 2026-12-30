@@ -160,12 +160,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
+      # Docker Login is required to push the docker image to Docker Hub
       - name: Docker Login
         uses: docker/login-action@v4
         with:
           username: ${{ vars.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      
+
+      #GHCR Login is required to push the docker image to GitHub Container Registry (GHCR)
       - name: GHCR Login
         uses: docker/login-action@v4
         with:
